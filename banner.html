@@ -2,56 +2,124 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confluence Space Read-Only Banner</title>
+  <!-- Atlassian Connect JS bridge (required for automatic iframe resizing in Confluence Cloud) -->
+  <script src="https://atl-paas.net" data-options="sizeToParent:true"></script>
   <style>
-    body {
+    * {
+      box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
       background: transparent;
+      padding: 4px 0;
     }
     .banner {
-      background-color: #fffae6;
-      border-left: 4px solid #ff991f;
-      color: #172b4d;
-      padding: 10px 16px;
-      font-size: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-radius: 3px;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 4px;
+      border-left: 4px solid #ff991f;
+      background-color: #fffae6;
+      color: #172b4d;
+      font-size: 14px;
+      line-height: 1.4;
     }
-    .btn {
-      background-color: #0052cc;
-      color: #ffffff;
-      text-decoration: none;
-      padding: 6px 12px;
-      border-radius: 3px;
+    .banner.archive {
+      border-left-color: #de350b;
+      background-color: #ffebe6;
+    }
+    .banner-content {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .banner-icon {
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .banner-title {
       font-weight: 600;
-      font-size: 13px;
-      margin-left: 12px;
-      white-space: nowrap;
     }
-    .btn:hover {
+    .banner-link {
+      display: inline-block;
+      padding: 6px 12px;
+      background-color: #0052cc;
+      color: #ffffff !important;
+      text-decoration: none;
+      border-radius: 3px;
+      font-weight: 500;
+      font-size: 13px;
+      white-space: nowrap;
+      transition: background-color 0.15s ease;
+    }
+    .banner-link:hover {
       background-color: #0065ff;
     }
   </style>
 </head>
 <body>
-  <div class="banner">
-    <span id="text">⚠️ This space is read-only and has moved to a new location.</span>
-    <a id="link" class="btn" href="#" target="_top" style="display:none;">Go to New Space</a>
+  <div id="bannerContainer" class="banner">
+    <div class="banner-content">
+      <span id="bannerIcon" class="banner-icon">⚠️</span>
+      <div>
+        <span id="bannerTitle" class="banner-title">Read-Only Space:</span>
+        <span id="bannerMessage">This space has been locked for editing.</span>
+      </div>
+    </div>
+    <a id="bannerLink" class="banner-link" href="#" target="_top" style="display: none;">Go to New Location</a>
   </div>
 
   <script>
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("msg")) {
-      document.getElementById("text").textContent = "⚠️ " + params.get("msg");
-    }
-    if (params.get("url")) {
-      const link = document.getElementById("link");
-      link.href = params.get("url");
-      link.style.display = "inline-block";
-    }
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+
+      // Optional: Lookup table for cleaner URLs (e.g., ?space=HR)
+      const spaceConfigs = {
+        "VISTA": {
+          title: "HR Space Moved:",
+          message: "This space is now read-only. Please use the updated VISTA Hub.",
+          target: "https://analog.atlassian.net/wiki/spaces/VISTA",
+          linkText: "Open New VISTA Hub",
+          theme: "warning"
+        }
+      };
+
+      const spaceKey = (params.get("space") || "").toUpperCase();
+      const preset = spaceConfigs[spaceKey] || {};
+
+      // Query parameters override preset values if provided
+      const title = params.get("title") || preset.title;
+      const message = params.get("msg") || preset.message;
+      const targetUrl = params.get("target") || preset.target;
+      const linkText = params.get("linkText") || preset.linkText || "Go to New Space";
+      const theme = params.get("theme") || preset.theme || "warning";
+
+      if (title) document.getElementById("bannerTitle").textContent = title;
+      if (message) document.getElementById("bannerMessage").textContent = message;
+
+      if (theme === "archive") {
+        document.getElementById("bannerContainer").classList.add("archive");
+        document.getElementById("bannerIcon").textContent = "🔒";
+      }
+
+      if (targetUrl) {
+        const linkEl = document.getElementById("bannerLink");
+        linkEl.href = targetUrl;
+        linkEl.textContent = linkText;
+        linkEl.style.display = "inline-block";
+      }
+
+      // Trigger Atlassian Connect resize after DOM updates
+      if (window.AP && window.AP.resize) {
+        window.AP.resize();
+      }
+    })();
   </script>
 </body>
 </html>
