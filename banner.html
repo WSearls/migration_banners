@@ -81,21 +81,13 @@
 
       // Optional: Lookup table for cleaner URLs (e.g., ?space=HR)
       const spaceConfigs = {
-        "HR": {
-          title: "HR Space Moved:",
+        "VISTA": {
+          title: "VISTA Space Moved:",
           message: "This space is now read-only. Please use the updated HR Hub for current policies.",
-          target: "https://atlassian.net",
-          linkText: "Open New HR Hub",
+          target: "https://analog-ee.atlassian.net/wiki/spaces/VISTA",
+          linkText: "Open New VISTA Hub",
           theme: "warning"
-        },
-        "IT": {
-          title: "Legacy IT Docs (Read-Only):",
-          message: "Content here is archived and no longer maintained.",
-          target: "https://atlassian.net",
-          linkText: "Visit IT Operations",
-          theme: "archive"
-        }
-      };
+        };
 
       const spaceKey = (params.get("space") || "").toUpperCase();
       const preset = spaceConfigs[spaceKey] || {};
